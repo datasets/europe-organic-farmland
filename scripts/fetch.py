@@ -56,11 +56,8 @@ try:
         raise RuntimeError(f"{url} is not a workbook")
     book.write_bytes(body)
     log.append(entry("sdg2.xlsx", url, body, retrieved=today))
-except RuntimeError as e:
-    if not book.exists():
-        raise SystemExit(f"fetch: {e}")
-    print("fetch: kept the archived SDG workbook:", e)
-    log += [f for f in json.loads((ARCHIVE / "sources.json").read_text())["files"] if f["name"] == "sdg2.xlsx"]
+except RuntimeError as e:  # stop, so that the EU's share can't fall behind the countries' without anyone noticing
+    raise SystemExit(f"fetch: the workbook with the EU's share: {e}")
 (ARCHIVE / "org_cropar.json").write_bytes(table)
 (ARCHIVE / "sources.json").write_text(json.dumps({"retrieved": today, "userAgent": UA, "files": log}, indent=2) + "\n")
 print([(f["name"], f["bytes"], f.get("updatedByEurostat", "")) for f in log])

@@ -1,7 +1,7 @@
 {
   "name": "europe-organic-farmland",
   "title": "Organic Farmland in Europe by Country",
-  "description": "Organic farmland in 35 European countries and the EU since 2012, by year, in hectares and as a share of all farmland. About 11% of the EU's farmland was organic in 2024. The EU's goal is 25% by 2030.",
+  "description": "Organic farmland in 35 European countries and the EU since 2012, by year, in hectares and as a share of all farmland. About 11% of the EU's farmland was organic in 2024, Eurostat estimates. The EU's goal is 25% by 2030.",
   "keywords": [
     "organic farmland by country",
     "organic farming europe statistics",
@@ -82,7 +82,7 @@
           {
             "name": "fully_converted_hectares",
             "type": "integer",
-            "description": "Land that has finished the change to organic farming. Blank where a country gives only the total."
+            "description": "Land that has finished the change to organic farming. Blank where a country gives only the total. In 2012 this and the next column don't quite add up to the total in France and Poland, and fall about a fifth short in the Netherlands (also in 2013)."
           },
           {
             "name": "under_conversion_hectares",
@@ -119,7 +119,7 @@
     {
       "name": "eu-share-and-goal",
       "title": "About 11% of EU farmland was organic in 2024. The goal for 2030 is 25%",
-      "description": "Organic land, including land still being converted, as a share of all farmland in the 27 EU countries. The share rose by five points in the 12 years to 2024. It would have to rise by another 14 points in six years to reach the goal. The dashed line is the path to the goal, not a forecast.",
+      "description": "Organic land, including land still being converted, as a share of all farmland in the 27 EU countries. Figures from 2018 are Eurostat's estimates. The share rose by five points in the 12 years to 2024. It would have to rise by another 14 points in six years to reach the goal. The dashed line is the path to the goal, not a forecast.",
       "resources": [
         "organic-farmland"
       ],

@@ -90,6 +90,8 @@ for g in sorted({k[2] for k in data}, key=name):
                      "; ".join(FLAGS[f] for f in flags), source])
 if len({r[1] for r in rows}) < EXPECTED:
     stop("countries are missing")
+if max(r[2] for r in rows if r[1] == "EU27_2020") < max(r[2] for r in rows) - 1:
+    stop("the EU's share is more than a year behind the countries': look for a newer SDG report")
 (ROOT / "data").mkdir(exist_ok=True)
 with open(ROOT / "data" / "organic-farmland.csv", "w", newline="") as f:
     w = csv.writer(f, lineterminator="\n")
