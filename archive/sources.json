@@ -1,0 +1,21 @@
+{
+  "retrieved": "2026-12-23",
+  "userAgent": "datahub-commons-refresh/1.0 (+https://github.com/datasets)",
+  "files": [
+    {
+      "name": "org_cropar.json",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/org_cropar?format=JSON&lang=en&crops=UAAXK0000&unit=HA&unit=PC_UAA&agprdmet=TOTAL&agprdmet=FCONV&agprdmet=UCONV&geo=EU27_2020&geo=BE&geo=BG&geo=CZ&geo=DK&geo=DE&geo=EE&geo=IE&geo=EL&geo=ES&geo=FR&geo=HR&geo=IT&geo=CY&geo=LV&geo=LT&geo=LU&geo=HU&geo=MT&geo=NL&geo=AT&geo=PL&geo=PT&geo=RO&geo=SI&geo=SK&geo=FI&geo=SE&geo=IS&geo=NO&geo=CH&geo=AL&geo=ME&geo=MK&geo=RS&geo=TR",
+      "bytes": 32649,
+      "sha256": "c61abd0dd011e176fbd69102858fd0a8ca78c4383fe52f868a3d1079c44244c7",
+      "updatedByEurostat": "2026-11-18T23:00:00+0100",
+      "retrieved": "2026-12-23"
+    },
+    {
+      "name": "sdg2.xlsx",
+      "url": "https://ec.europa.eu/eurostat/statistics-explained/images/4/4e/SDG_2_-_2026_edition.xlsx",
+      "bytes": 144545,
+      "sha256": "347f7492228fb87744817c20b408a054cf09e25d3b8659c46f1ad3e66ceacf61",
+      "retrieved": "2026-12-23"
+    }
+  ]
+}

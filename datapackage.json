@@ -1,0 +1,534 @@
+{
+  "name": "europe-organic-farmland",
+  "title": "Organic Farmland in Europe by Country",
+  "description": "Organic farmland in 35 European countries and the EU since 2012, by year, in hectares and as a share of all farmland. About 11% of the EU's farmland was organic in 2024. The EU's goal is 25% by 2030.",
+  "keywords": [
+    "organic farmland by country",
+    "organic farming europe statistics",
+    "organic farming share eu",
+    "organic area hectares",
+    "25% organic target 2030",
+    "land under conversion to organic",
+    "eurostat organic farming"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/",
+      "title": "DataHub's compilation and documentation only; Eurostat's figures remain under Eurostat's own reuse policy"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, organic crop area (org_cropar)",
+      "path": "https://ec.europa.eu/eurostat/databrowser/view/org_cropar/default/table?lang=en"
+    },
+    {
+      "title": "Eurostat, SDG 2 - Zero hunger, figure 7 (EU share from 2021)",
+      "path": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=SDG_2_-_Zero_hunger"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "maxLagDays": 1500,
+    "gate": {
+      "minRows": 436,
+      "maxKeyLoss": 0,
+      "dateField": "year"
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "path": "data/organic-farmland.csv",
+      "name": "organic-farmland",
+      "title": "Organic farmland by country and year",
+      "format": "csv",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "fields": [
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country, or the European Union (its 27 members today).",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Eurostat's code. Greece is EL and the European Union is EU27_2020.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Calendar year.",
+            "constraints": {
+              "required": true
+            }
+          },
+          {
+            "name": "organic_hectares",
+            "type": "integer",
+            "description": "All organic farmland in hectares: fully converted plus under conversion. Blank for the EU from 2021."
+          },
+          {
+            "name": "fully_converted_hectares",
+            "type": "integer",
+            "description": "Land that has finished the change to organic farming. Blank where a country gives only the total."
+          },
+          {
+            "name": "under_conversion_hectares",
+            "type": "integer",
+            "description": "Land already farmed by organic rules but still in the waiting period, usually two or three years, before it counts as certified organic."
+          },
+          {
+            "name": "organic_share_percent",
+            "type": "number",
+            "description": "Organic farmland as a percentage of all farmland in use (Eurostat's utilised agricultural area)."
+          },
+          {
+            "name": "flag",
+            "type": "string",
+            "description": "Eurostat's note on the total or the share: estimated, provisional, break in series or definition differs. Blank if none."
+          },
+          {
+            "name": "source",
+            "type": "string",
+            "description": "org_cropar for Eurostat's table, SDG report for the EU shares from 2021, which Eurostat estimated for its yearly report on the UN goals.",
+            "constraints": {
+              "required": true
+            }
+          }
+        ],
+        "primaryKey": [
+          "country_code",
+          "year"
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "eu-share-and-goal",
+      "title": "About 11% of EU farmland was organic in 2024. The goal for 2030 is 25%",
+      "description": "Organic land, including land still being converted, as a share of all farmland in the 27 EU countries. The share rose by five points in the 12 years to 2024. It would have to rise by another 14 points in six years to reach the goal. The dashed line is the path to the goal, not a forecast.",
+      "resources": [
+        "organic-farmland"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "padding": {
+          "left": 5,
+          "top": 5,
+          "bottom": 5,
+          "right": 40
+        },
+        "transform": [
+          {
+            "filter": "datum.country_code === 'EU27_2020'"
+          },
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.organic_share_percent)",
+            "as": "share"
+          },
+          {
+            "filter": "datum.share > 0"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "calculate": "2030",
+            "as": "goalyr"
+          },
+          {
+            "calculate": "25",
+            "as": "goal"
+          },
+          {
+            "calculate": "format(datum.share, '.0f') + '% in ' + datum.yr",
+            "as": "lab"
+          },
+          {
+            "calculate": "'Goal: 25% in 2030'",
+            "as": "goallab"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "title": null,
+            "scale": {
+              "zero": false,
+              "nice": false
+            },
+            "axis": {
+              "format": "d",
+              "tickMinStep": 1,
+              "values": [
+                2012,
+                2015,
+                2018,
+                2021,
+                2024,
+                2027,
+                2030
+              ],
+              "grid": false
+            }
+          },
+          "y": {
+            "field": "share",
+            "type": "quantitative",
+            "title": "Organic share of EU farmland, %",
+            "scale": {
+              "domain": [
+                0,
+                28
+              ],
+              "nice": false
+            },
+            "axis": {
+              "values": [
+                0,
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === datum.last"
+              }
+            ],
+            "mark": {
+              "type": "rule",
+              "strokeDash": [
+                5,
+                5
+              ],
+              "strokeWidth": 2,
+              "color": "#2563eb"
+            },
+            "encoding": {
+              "x2": {
+                "field": "goalyr"
+              },
+              "y2": {
+                "field": "goal"
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 3,
+              "color": "#111827"
+            },
+            "encoding": {
+              "order": {
+                "field": "yr",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 45,
+              "color": "#111827",
+              "opacity": 1
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "share",
+                  "type": "quantitative",
+                  "title": "Organic share, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === datum.last"
+              }
+            ],
+            "mark": {
+              "type": "point",
+              "filled": true,
+              "size": 90,
+              "color": "#2563eb",
+              "opacity": 1
+            },
+            "encoding": {
+              "x": {
+                "field": "goalyr",
+                "type": "quantitative"
+              },
+              "y": {
+                "field": "goal",
+                "type": "quantitative"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === datum.last"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "right",
+              "dx": 0,
+              "dy": -16,
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#2563eb"
+            },
+            "encoding": {
+              "x": {
+                "field": "goalyr",
+                "type": "quantitative"
+              },
+              "y": {
+                "field": "goal",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "goallab"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === datum.last"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 8,
+              "dy": 18,
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "datum.yr === 2012"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 6,
+              "dy": 18,
+              "fontSize": 13,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "share-by-country",
+      "title": "Organic land is 23% of farmland in Estonia, but 5% in Ireland and Poland",
+      "description": "Each country's latest figure, which is for 2024 except where a year is shown: Austria stops in 2020, Greece and Iceland in 2021. Land still being converted is included. In six countries the share is under 1%. Switzerland leaves summer mountain pastures out of its farmland, so its share isn't quite like the others.",
+      "resources": [
+        "organic-farmland"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": {
+          "step": 20
+        },
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "calculate": "toNumber(datum.organic_share_percent)",
+            "as": "share"
+          },
+          {
+            "filter": "datum.organic_share_percent !== null && datum.organic_share_percent !== '' && isFinite(datum.share)"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "newest"
+              }
+            ]
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "yr",
+                "as": "last"
+              }
+            ],
+            "groupby": [
+              "country"
+            ]
+          },
+          {
+            "filter": "datum.yr === datum.last"
+          },
+          {
+            "calculate": "datum.last < datum.newest ? datum.country + ' (' + datum.last + ')' : datum.country",
+            "as": "place"
+          },
+          {
+            "calculate": "datum.share < 1 ? format(datum.share, '.1f') + '%' : format(datum.share, '.0f') + '%'",
+            "as": "lab"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "place",
+            "type": "nominal",
+            "title": null,
+            "sort": {
+              "field": "share",
+              "op": "max",
+              "order": "descending"
+            },
+            "axis": {
+              "ticks": false,
+              "domain": false,
+              "labelPadding": 6,
+              "labelLimit": 200
+            }
+          },
+          "x": {
+            "field": "share",
+            "type": "quantitative",
+            "title": "Organic share of farmland, %, 2024 unless another year is shown",
+            "scale": {
+              "domain": [
+                0,
+                28
+              ],
+              "nice": false
+            },
+            "axis": {
+              "values": [
+                0,
+                5,
+                10,
+                15,
+                20,
+                25
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": "datum.country === 'European Union'",
+                  "value": "#2563eb"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "title": "Country"
+                },
+                {
+                  "field": "yr",
+                  "type": "quantitative",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "share",
+                  "type": "quantitative",
+                  "title": "Organic share, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 11,
+              "color": "#374151"
+            },
+            "encoding": {
+              "text": {
+                "field": "lab"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
